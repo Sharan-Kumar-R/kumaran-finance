@@ -13,6 +13,12 @@
     <meta name="description" content="Loans, interest and family debts" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <script>
+      try {
+        var t = localStorage.getItem("kf-theme")
+        if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark")
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

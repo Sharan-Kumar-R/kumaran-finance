@@ -16,7 +16,7 @@ import type {
   Prepayment,
   PrepaymentInput,
 } from "@/lib/types"
-import { clearToken, getToken } from "@/lib/session"
+import { clearToken, getToken, isSampleMode } from "@/lib/session"
 
 const BASE = import.meta.env.VITE_API_URL ?? ""
 
@@ -33,7 +33,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getToken()
   const res = await fetch(`${BASE}${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(isSampleMode() ? { "X-Data-Mode": "demo" } : {}),
+    },
   })
   if (res.status === 401 && token && !path.startsWith("/api/auth/")) clearToken()
   if (!res.ok) {

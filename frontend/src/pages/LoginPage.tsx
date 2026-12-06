@@ -3,7 +3,6 @@ import { useState, type FormEvent } from "react"
 
 import { useAuth } from "@/auth/AuthProvider"
 import { Field } from "@/components/common/Field"
-import { LanguageToggle } from "@/components/layout/LanguageToggle"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -33,9 +32,6 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-gradient-to-b from-secondary/60 to-background px-4 pt-[env(safe-area-inset-top)]">
-      <div className="flex justify-end py-3">
-        <LanguageToggle />
-      </div>
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center pb-16">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
           <span className="flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">

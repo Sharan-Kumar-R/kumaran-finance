@@ -9,6 +9,8 @@ import { AuthProvider } from "@/auth/AuthProvider"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { LanguageProvider } from "@/i18n/LanguageProvider"
+import { SampleModeProvider } from "@/providers/SampleModeProvider"
+import { ThemeProvider } from "@/providers/ThemeProvider"
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: true, retry: 1 } },
@@ -16,17 +18,21 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <ThemeProvider>
     <LanguageProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <TooltipProvider>
-            <AuthGate>
-              <App />
-            </AuthGate>
-            <Toaster position="top-center" richColors />
-          </TooltipProvider>
+          <SampleModeProvider>
+            <TooltipProvider>
+              <AuthGate>
+                <App />
+              </AuthGate>
+              <Toaster position="top-center" richColors />
+            </TooltipProvider>
+          </SampleModeProvider>
         </AuthProvider>
       </QueryClientProvider>
     </LanguageProvider>
+    </ThemeProvider>
   </StrictMode>,
 )
