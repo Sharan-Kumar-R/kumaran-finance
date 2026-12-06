@@ -1,0 +1,7 @@
+shots
+.playwright-mcp
+backend/data
+backend/.venv
+backend/tests
+frontend/node_modules
+frontend/dist

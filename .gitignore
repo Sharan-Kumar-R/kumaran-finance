@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.py[oc]
+.env
+.env.*
+!.env.example
+backend/data/
+*.db
+shots/
+.playwright-mcp/
+.vercel/
+.DS_Store
