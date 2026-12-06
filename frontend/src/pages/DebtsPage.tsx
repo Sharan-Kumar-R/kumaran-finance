@@ -6,10 +6,10 @@ import { StatCard } from "@/components/common/StatCard"
 import { DebtCard } from "@/components/debts/DebtCard"
 import { DebtFormDialog } from "@/components/debts/DebtFormDialog"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import { useDebts } from "@/hooks/queries"
 import { useI18n } from "@/i18n/LanguageProvider"
 import { money } from "@/lib/format"
+import { PageLoader } from "@/components/common/Loader"
 
 export function DebtsPage() {
   const { t } = useI18n()
@@ -35,7 +35,7 @@ export function DebtsPage() {
     <div className="grid grid-cols-1 gap-5">
       <PageHeader title={t("debts")} description={t("debtsHint")} actions={add} />
       {isLoading ? (
-        <Skeleton className="h-48" />
+        <PageLoader />
       ) : debts.length === 0 ? (
         <EmptyState icon={WalletCards} title={t("noDebts")} description={t("noDebtsHint")} action={add} />
       ) : (

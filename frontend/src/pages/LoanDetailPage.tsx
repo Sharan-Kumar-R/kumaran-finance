@@ -11,7 +11,6 @@ import { PaymentFormDialog } from "@/components/loans/PaymentFormDialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useFinanceMutation, useLoan } from "@/hooks/queries"
 import type { TranslationKey } from "@/i18n/en"
@@ -22,6 +21,9 @@ import { downloadPdf, pdfDate, pdfMoney, tEn } from "@/lib/exportPdf"
 import { loanTerms, whatsappLink } from "@/lib/loanText"
 import type { MonthState } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { PageLoader } from "@/components/common/Loader"
+import { ScrollArea } from "@/components/common/ScrollArea"
+import { Spinner } from "@/components/ui/spinner"
 
 const monthTone: Record<MonthState, string> = {
   paid: "bg-success-soft text-success",
@@ -50,7 +52,7 @@ export function LoanDetailPage() {
   const removePayment = useFinanceMutation((paymentId: number) => api.deletePayment(paymentId), t("paymentRemoved"))
 
   if (isError) return <EmptyState icon={Wallet} title={t("loanNotFound")} action={<Button asChild><Link to="/loans">{t("backToLoans")}</Link></Button>} />
-  if (isLoading || !loan) return <Skeleton className="h-64" />
+  if (isLoading || !loan) return <PageLoader />
 
   const s = loan.summary
   const stats = [
@@ -191,7 +193,7 @@ export function LoanDetailPage() {
                 onClick={() => toggle.mutate(undefined)}
                 disabled={toggle.isPending}
               >
-                {loan.status === "active" ? <Lock /> : <Unlock />}
+                {toggle.isPending ? <Spinner aria-hidden role="presentation" /> : loan.status === "active" ? <Lock /> : <Unlock />}
               </Button>
               <ConfirmDialog
                 title={t("deleteLoanTitle")}
@@ -250,7 +252,8 @@ export function LoanDetailPage() {
           <CardHeader className="px-4">
             <CardTitle>{t("monthByMonth")}</CardTitle>
           </CardHeader>
-          <CardContent className="max-h-[28rem] overflow-y-auto px-0">
+          <CardContent className="px-0">
+            <ScrollArea className="max-h-[28rem]">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -276,6 +279,7 @@ export function LoanDetailPage() {
                 ))}
               </TableBody>
             </Table>
+          </ScrollArea>
           </CardContent>
         </Card>
       </div>

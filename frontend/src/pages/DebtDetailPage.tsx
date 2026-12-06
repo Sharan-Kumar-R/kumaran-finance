@@ -12,7 +12,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useDebt, useFinanceMutation } from "@/hooks/queries"
 import { useI18n } from "@/i18n/LanguageProvider"
@@ -20,6 +19,8 @@ import { api } from "@/lib/api"
 import { downloadPdf, pdfDate, pdfMoney, tEn } from "@/lib/exportPdf"
 import { fmtDate, money, shortDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { PageLoader } from "@/components/common/Loader"
+import { ScrollArea } from "@/components/common/ScrollArea"
 
 export function DebtDetailPage() {
   const { t, lang } = useI18n()
@@ -39,7 +40,7 @@ export function DebtDetailPage() {
   }, [debt?.id])
 
   if (isError) return <EmptyState icon={WalletCards} title={t("debtNotFound")} action={<Button asChild><Link to="/debts">{t("backToDebts")}</Link></Button>} />
-  if (isLoading || !debt) return <Skeleton className="h-64" />
+  if (isLoading || !debt) return <PageLoader />
 
   const s = debt.summary
   const Icon = DEBT_ICONS[debt.kind]
@@ -215,7 +216,8 @@ export function DebtDetailPage() {
               }
             />
           </CardHeader>
-          <CardContent ref={scrollBox} className="max-h-[32rem] overflow-auto px-0">
+          <CardContent className="px-0">
+            <ScrollArea ref={scrollBox} axis="both" className="max-h-[32rem]">
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-card">
                 <TableRow>
@@ -247,6 +249,7 @@ export function DebtDetailPage() {
                 ))}
               </TableBody>
             </Table>
+          </ScrollArea>
           </CardContent>
         </Card>
       </div>

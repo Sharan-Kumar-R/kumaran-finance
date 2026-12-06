@@ -1,4 +1,4 @@
-import { FlaskConical, HandCoins, Landmark, LayoutDashboard, LogOut, Users, WalletCards } from "lucide-react"
+import { HandCoins, Landmark, LayoutDashboard, LogOut, Users, WalletCards } from "lucide-react"
 import { NavLink, Outlet } from "react-router-dom"
 
 import { useAuth } from "@/auth/AuthProvider"
@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button"
 import type { TranslationKey } from "@/i18n/en"
 import { useI18n } from "@/i18n/LanguageProvider"
 import { cn } from "@/lib/utils"
-import { useSampleMode } from "@/providers/SampleModeProvider"
 
 const NAV: { to: string; label: TranslationKey; icon: typeof Users; end: boolean }[] = [
   { to: "/", label: "navHome", icon: LayoutDashboard, end: true },
@@ -22,7 +21,6 @@ const NAV: { to: string; label: TranslationKey; icon: typeof Users; end: boolean
 export function AppShell() {
   const { t } = useI18n()
   const { enabled, logout } = useAuth()
-  const { sample } = useSampleMode()
   return (
     <div className="min-h-dvh bg-background">
       <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur">
@@ -70,14 +68,6 @@ export function AppShell() {
             )}
           </div>
         </div>
-        {sample && (
-          <div role="status" className="border-t border-warning/30 bg-warning-soft text-warning">
-            <p className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-1.5 text-xs font-medium sm:text-sm">
-              <FlaskConical className="size-4 shrink-0" aria-hidden />
-              {t("sampleBanner")}
-            </p>
-          </div>
-        )}
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pt-5 pb-28 md:pb-10">

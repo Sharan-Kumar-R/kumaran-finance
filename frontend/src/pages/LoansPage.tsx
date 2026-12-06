@@ -10,12 +10,12 @@ import { LoansTable } from "@/components/loans/LoansTable"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Skeleton } from "@/components/ui/skeleton"
 import { useLoans } from "@/hooks/queries"
 import type { TranslationKey } from "@/i18n/en"
 import { useI18n } from "@/i18n/LanguageProvider"
 import { downloadPdf, pdfDate, pdfMoney, tEn } from "@/lib/exportPdf"
 import type { Loan } from "@/lib/types"
+import { PageLoader } from "@/components/common/Loader"
 
 type Filter = "active" | "due" | "clear" | "closed" | "all"
 
@@ -133,7 +133,7 @@ export function LoansPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-64" />
+        <PageLoader />
       ) : rows.length === 0 ? (
         <EmptyState icon={HandCoins} title={t("nothingHere")} />
       ) : (

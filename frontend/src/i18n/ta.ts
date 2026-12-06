@@ -61,6 +61,7 @@ export const ta: Record<TranslationKey, string> = {
   noLoansYetHint: "கொடுத்த பணத்தைப் பதிவு செய்யுங்கள்.",
   save: "சேமி",
   saving: "சேமிக்கிறது…",
+  loading: "ஏற்றுகிறது…",
   cancel: "ரத்து",
   delete: "நீக்கு",
   remove: "நீக்கு",

@@ -9,11 +9,11 @@ import { PendingBadge } from "@/components/common/PendingBadge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useBorrowers } from "@/hooks/queries"
 import { useI18n } from "@/i18n/LanguageProvider"
 import { money } from "@/lib/format"
+import { PageLoader } from "@/components/common/Loader"
 
 export function BorrowersPage() {
   const { t } = useI18n()
@@ -54,11 +54,7 @@ export function BorrowersPage() {
       </div>
 
       {isLoading ? (
-        <div className="grid gap-2">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-20" />
-          ))}
-        </div>
+        <PageLoader />
       ) : rows.length === 0 ? (
         <EmptyState icon={Users} title={query ? t("noMatch") : t("noPeople")} action={!query && addButton} />
       ) : (

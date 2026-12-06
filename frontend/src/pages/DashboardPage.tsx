@@ -7,10 +7,10 @@ import { PageHeader } from "@/components/common/PageHeader"
 import { StatCard } from "@/components/common/StatCard"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
 import { useDashboard } from "@/hooks/queries"
 import { useI18n } from "@/i18n/LanguageProvider"
 import { money, shortDate } from "@/lib/format"
+import { PageLoader } from "@/components/common/Loader"
 
 export function DashboardPage() {
   const { t, lang } = useI18n()
@@ -25,11 +25,7 @@ export function DashboardPage() {
       />
 
       {isLoading || !data ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-24" />
-          ))}
-        </div>
+        <PageLoader />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

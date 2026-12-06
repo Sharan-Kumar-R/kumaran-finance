@@ -4,7 +4,6 @@ import { useMemo, useState, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Skeleton } from "@/components/ui/skeleton"
 import { useLoan } from "@/hooks/queries"
 import type { TranslationKey } from "@/i18n/en"
 import { useI18n } from "@/i18n/LanguageProvider"
@@ -12,6 +11,7 @@ import { bucketByMonth } from "@/lib/calendar"
 import { fmtDate, money, monthShort, todayIso } from "@/lib/format"
 import type { MonthState } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { PageLoader } from "@/components/common/Loader"
 
 interface BacklogCalendarDialogProps {
   loanId: number
@@ -55,7 +55,7 @@ export function BacklogCalendarDialog({ loanId, title, trigger }: BacklogCalenda
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[92dvh] scroll-area overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CalendarDays className="size-5 text-primary" aria-hidden />
@@ -65,11 +65,7 @@ export function BacklogCalendarDialog({ loanId, title, trigger }: BacklogCalenda
         </DialogHeader>
 
         {loan.isLoading || !loan.data ? (
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {MONTHS.map((m) => (
-              <Skeleton key={m} className="h-20" />
-            ))}
-          </div>
+          <PageLoader />
         ) : (
           <div className="grid gap-4">
             <div className={cn("rounded-lg px-3 py-2 text-sm font-medium", pendingAmount > 0 ? "bg-danger-soft text-danger" : "bg-success-soft text-success")}>

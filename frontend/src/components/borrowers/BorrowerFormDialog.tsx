@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react"
 
 import { Field } from "@/components/common/Field"
-import { Button } from "@/components/ui/button"
+import { LoadingButton } from "@/components/common/LoadingButton"
 import {
   Dialog,
   DialogContent,
@@ -65,7 +65,7 @@ export function BorrowerFormDialog({ trigger, borrower, onSaved }: BorrowerFormD
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] scroll-area overflow-y-auto sm:max-w-md">
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>{borrower ? t("editPerson") : t("addPerson")}</DialogTitle>
@@ -84,9 +84,9 @@ export function BorrowerFormDialog({ trigger, borrower, onSaved }: BorrowerFormD
             <Textarea id="b-notes" rows={2} value={form.notes ?? ""} onChange={set("notes")} />
           </Field>
           <DialogFooter>
-            <Button type="submit" size="lg" disabled={save.isPending}>
+            <LoadingButton type="submit" size="lg" loading={save.isPending}>
               {save.isPending ? t("saving") : t("save")}
-            </Button>
+            </LoadingButton>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -59,6 +59,7 @@ export const en = {
   noLoansYetHint: "Record the money you gave.",
   save: "Save",
   saving: "Saving…",
+  loading: "Loading…",
   cancel: "Cancel",
   delete: "Delete",
   remove: "Remove",

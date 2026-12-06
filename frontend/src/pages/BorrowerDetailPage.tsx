@@ -8,11 +8,11 @@ import { LoanCard } from "@/components/loans/LoanCard"
 import { LoanFormDialog } from "@/components/loans/LoanFormDialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
 import { useBorrower, useFinanceMutation } from "@/hooks/queries"
 import { useI18n } from "@/i18n/LanguageProvider"
 import { api } from "@/lib/api"
 import { money } from "@/lib/format"
+import { PageLoader } from "@/components/common/Loader"
 
 export function BorrowerDetailPage() {
   const { t } = useI18n()
@@ -22,7 +22,7 @@ export function BorrowerDetailPage() {
   const remove = useFinanceMutation(() => api.deleteBorrower(id), t("personDeleted"))
 
   if (isError) return <EmptyState icon={Wallet} title={t("personNotFound")} action={<Button asChild><Link to="/people">{t("backToPeople")}</Link></Button>} />
-  if (isLoading || !data) return <Skeleton className="h-64" />
+  if (isLoading || !data) return <PageLoader />
 
   const newLoan = (
     <LoanFormDialog

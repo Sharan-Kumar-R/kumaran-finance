@@ -1,9 +1,9 @@
-import { Eye, EyeOff, Landmark, Loader2 } from "lucide-react"
+import { Eye, EyeOff, Landmark } from "lucide-react"
 import { useState, type FormEvent } from "react"
 
 import { useAuth } from "@/auth/AuthProvider"
 import { Field } from "@/components/common/Field"
-import { Button } from "@/components/ui/button"
+import { LoadingButton } from "@/components/common/LoadingButton"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useI18n } from "@/i18n/LanguageProvider"
@@ -86,10 +86,9 @@ export function LoginPage() {
                   {error}
                 </p>
               )}
-              <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={busy || !username || !password}>
-                {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+              <LoadingButton type="submit" size="lg" className="h-12 w-full text-base" loading={busy} disabled={!username || !password}>
                 {busy ? t("loggingIn") : t("login")}
-              </Button>
+              </LoadingButton>
             </form>
           </CardContent>
         </Card>
