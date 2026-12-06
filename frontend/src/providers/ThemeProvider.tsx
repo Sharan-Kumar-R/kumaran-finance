@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 export type Theme = "light" | "dark"
 
 const KEY = "kf-theme"
-const THEME_COLOR: Record<Theme, string> = { light: "#0f766e", dark: "#14202a" }
+const THEME_COLOR: Record<Theme, string> = { light: "#ffffff", dark: "#0a0a0a" }
 
 function initialTheme(): Theme {
   const saved = localStorage.getItem(KEY)

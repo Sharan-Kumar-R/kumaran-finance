@@ -27,7 +27,7 @@ interface PdfOptions {
   lang?: Lang
 }
 
-const BRAND: [number, number, number] = [15, 110, 105]
+const BRAND: [number, number, number] = [17, 17, 17]
 const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 })
 
 export const pdfMoney = (n: number) => `Rs. ${inr.format(Math.round(n))}`
@@ -122,10 +122,10 @@ export async function downloadPdf({ filename, title, subtitle, landscape = false
         foot: section.foot ? [section.foot.map((v) => (v === "" ? "" : cell(v)))] : undefined,
         showFoot: "lastPage",
         theme: "striped",
-        styles: { fontSize: 8.5, cellPadding: 4, lineColor: [225, 232, 235] },
+        styles: { fontSize: 8.5, cellPadding: 4, lineColor: [229, 229, 229] },
         headStyles: { fillColor: BRAND, textColor: 255, fontStyle: "bold" },
-        footStyles: { fillColor: [232, 240, 240], textColor: [20, 30, 40], fontStyle: "bold" },
-        alternateRowStyles: { fillColor: [246, 249, 249] },
+        footStyles: { fillColor: [236, 236, 236], textColor: [17, 17, 17], fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [247, 247, 247] },
         columnStyles: numeric,
         didParseCell: (data) => {
           if ((data.section === "head" || data.section === "foot") && section.numericColumns?.includes(data.column.index)) {

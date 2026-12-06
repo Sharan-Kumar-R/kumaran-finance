@@ -18,13 +18,13 @@ interface CanvasPdfOptions {
 const SCALE = 2
 const MARGIN = 36
 const BOTTOM = 40
-const BRAND: RGB = [15, 110, 105]
+const BRAND: RGB = [17, 17, 17]
 const INK: RGB = [20, 30, 40]
 const MUTED: RGB = [90, 100, 110]
-const RULE: RGB = [225, 232, 235]
-const STRIPE: RGB = [246, 249, 249]
-const FOOT: RGB = [232, 240, 240]
-const FONT = `"Noto Sans Tamil Variable", "IBM Plex Sans Variable", "Noto Sans Tamil", system-ui, sans-serif`
+const RULE: RGB = [229, 229, 229]
+const STRIPE: RGB = [247, 247, 247]
+const FOOT: RGB = [236, 236, 236]
+const FONT = `"Noto Sans Tamil Variable", "Inter Variable", "Noto Sans Tamil", system-ui, sans-serif`
 
 const rgb = ([r, g, b]: RGB) => `rgb(${r},${g},${b})`
 const text = (v: PdfCell) => (v === null || v === undefined || v === "" ? "-" : String(v))
@@ -90,8 +90,8 @@ export async function renderCanvasPdf(opts: CanvasPdfOptions) {
   await Promise.all([
     document.fonts.load(`400 12px "Noto Sans Tamil Variable"`, "தமிழ்"),
     document.fonts.load(`700 12px "Noto Sans Tamil Variable"`, "தமிழ்"),
-    document.fonts.load(`400 12px "IBM Plex Sans Variable"`, "Aa1"),
-    document.fonts.load(`700 12px "IBM Plex Sans Variable"`, "Aa1"),
+    document.fonts.load(`400 12px "Inter Variable"`, "Aa1"),
+    document.fonts.load(`700 12px "Inter Variable"`, "Aa1"),
   ]).catch(() => undefined)
 
   const [W, H] = opts.landscape ? [842, 595] : [595, 842]
