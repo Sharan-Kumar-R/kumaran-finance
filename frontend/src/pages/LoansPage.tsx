@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useLoans } from "@/hooks/queries"
 import type { TranslationKey } from "@/i18n/en"
 import { useI18n } from "@/i18n/LanguageProvider"
-import { downloadPdf, pdfDate, pdfMoney, tEn } from "@/lib/exportPdf"
+import { downloadPdf, pdfText } from "@/lib/exportPdf"
 import type { Loan } from "@/lib/types"
 import { PageLoader } from "@/components/common/Loader"
 
@@ -28,7 +28,7 @@ const FILTERS: { value: Filter; label: TranslationKey; match: (l: Loan) => boole
 ]
 
 export function LoansPage() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { data, isLoading } = useLoans()
   const [params] = useSearchParams()
   const initial = params.get("filter")
@@ -51,9 +51,11 @@ export function LoansPage() {
   }, [data, filter, query])
 
   const exportRows = () => {
+    const { tx: tEn, money: pdfMoney, date: pdfDate } = pdfText(lang)
     const sorted = [...rows].sort((x, y) => x.borrower_name.localeCompare(y.borrower_name))
     const sum = (f: (l: Loan) => number) => pdfMoney(sorted.reduce((acc, l) => acc + f(l), 0))
-    downloadPdf({
+    return downloadPdf({
+      lang,
       filename: "loans",
       title: `${tEn("loans")} - ${tEn(FILTERS.find((f) => f.value === filter)!.label)}`,
       subtitle: query ? `${tEn("searchLoans")}: "${query}"` : undefined,

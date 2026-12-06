@@ -269,6 +269,8 @@ export const ta: Record<TranslationKey, string> = {
   paymentsSummary: "{n} வரவுகள் · {v}",
   scheduleSummary: "{n} மாதங்கள் · {d} நிலுவை",
   tooManyAttempts: "பல முறை தவறு. 15 நிமிடம் கழித்து முயற்சிக்கவும்.",
+  pdfGenerated: "உருவாக்கியது {d}",
+  pdfPage: "பக்கம் {i} / {n}",
   wrongLogin: "பயனர் பெயர் அல்லது கடவுச்சொல் தவறு",
   logoutHint: "மீண்டும் திறக்க பயனர் பெயரும் கடவுச்சொல்லும் தேவை.",
 }

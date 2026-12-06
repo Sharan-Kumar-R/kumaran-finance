@@ -267,6 +267,8 @@ export const en = {
   paymentsSummary: "{n} payments · {v}",
   scheduleSummary: "{n} months · {d} due",
   tooManyAttempts: "Too many wrong tries. Please wait 15 minutes.",
+  pdfGenerated: "Generated {d}",
+  pdfPage: "Page {i} of {n}",
   wrongLogin: "Wrong username or password",
   logoutHint: "You will need the username and password to open the app again.",
 } as const

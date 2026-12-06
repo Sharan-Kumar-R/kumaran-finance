@@ -17,7 +17,7 @@ import { useFinanceMutation, useLoan } from "@/hooks/queries"
 import { useI18n } from "@/i18n/LanguageProvider"
 import { api } from "@/lib/api"
 import { money, monthLabel, shortDate } from "@/lib/format"
-import { downloadPdf, pdfDate, pdfMoney, tEn } from "@/lib/exportPdf"
+import { downloadPdf, pdfText } from "@/lib/exportPdf"
 import { loanTerms, whatsappLink } from "@/lib/loanText"
 import { cn } from "@/lib/utils"
 import { PageLoader } from "@/components/common/Loader"
@@ -57,8 +57,10 @@ export function LoanDetailPage() {
       ? whatsappLink(loan.borrower_phone, t("remindMessage", { name: loan.borrower_name, v: money(s.interest_pending), n: dueLabel }))
       : null
 
-  const exportStatement = () =>
-    downloadPdf({
+  const exportStatement = () => {
+    const { tx: tEn, money: pdfMoney, date: pdfDate } = pdfText(lang)
+    return downloadPdf({
+      lang,
       filename: `statement-${loan.borrower_name.replace(/\W+/g, "-")}`,
       title: `${loan.borrower_name} - ${tEn("loanOf", { v: pdfMoney(loan.principal) })}`,
       subtitle: [loan.borrower_phone, loan.collateral && tEn("security", { v: loan.collateral })].filter(Boolean).join("  |  ") || undefined,
@@ -79,7 +81,7 @@ export function LoanDetailPage() {
           title: tEn("monthByMonth"),
           head: [tEn("month"), tEn("dueDate"), tEn("balanceAsal"), tEn("interestCol"), tEn("paidCol"), tEn("status")],
           numericColumns: [2, 3, 4],
-          body: loan.schedule.map((r) => [monthLabel(r.period_start), pdfDate(r.due_date), pdfMoney(r.principal_base), pdfMoney(r.interest_due), pdfMoney(r.interest_paid), tEn(monthText[r.state])]),
+          body: loan.schedule.map((r) => [monthLabel(r.period_start, lang), pdfDate(r.due_date), pdfMoney(r.principal_base), pdfMoney(r.interest_due), pdfMoney(r.interest_paid), tEn(monthText[r.state])]),
         },
         {
           title: tEn("paymentsReceived"),
@@ -89,6 +91,7 @@ export function LoanDetailPage() {
         },
       ],
     })
+  }
 
   return (
     <div className="grid grid-cols-1 gap-5">

@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useDebt, useFinanceMutation } from "@/hooks/queries"
 import { useI18n } from "@/i18n/LanguageProvider"
 import { api } from "@/lib/api"
-import { downloadPdf, pdfDate, pdfMoney, tEn } from "@/lib/exportPdf"
+import { downloadPdf, pdfText } from "@/lib/exportPdf"
 import { fmtDate, money, shortDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { PageLoader } from "@/components/common/Loader"
@@ -189,8 +189,10 @@ export function DebtDetailPage() {
             <CardTitle>{t("scheduleTitle")}</CardTitle>
             <ExportButton
               compact
-              onExport={() =>
-                downloadPdf({
+              onExport={() => {
+                const { tx: tEn, money: pdfMoney, date: pdfDate } = pdfText(lang)
+                return downloadPdf({
+                  lang,
                   filename: `emi-${debt.lender.replace(/\W+/g, "-")}`,
                   title: `${debt.lender} - ${tEn(`kind_${debt.kind}`)}`,
                   subtitle: `${pdfMoney(debt.principal)} | ${debt.annual_rate}% | ${tEn("tenureHint", { y: Math.round((debt.tenure_months / 12) * 10) / 10 })}${debt.account_ref ? ` | ${debt.account_ref}` : ""}`,
@@ -213,7 +215,7 @@ export function DebtDetailPage() {
                     },
                   ],
                 })
-              }
+              }}
             />
           </CardHeader>
           <CardContent className="px-0">

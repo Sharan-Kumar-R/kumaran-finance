@@ -36,11 +36,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (username: string, password: string) => {
     const res = await api.login(username, password)
+    const next = new URLSearchParams(window.location.search).get("next") ?? ""
+    const safe = next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login")
+    window.history.replaceState(null, "", safe ? next : "/")
     setToken(res.token)
     setTokenState(res.token)
   }, [])
 
-  const value = useMemo(() => ({ enabled, token, login, logout: clearToken }), [enabled, token, login])
+  const logout = useCallback(() => {
+    window.history.replaceState(null, "", "/login")
+    clearToken()
+  }, [])
+
+  const value = useMemo(() => ({ enabled, token, login, logout }), [enabled, token, login, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

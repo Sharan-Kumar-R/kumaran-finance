@@ -3,6 +3,9 @@ import { jsPDF } from "jspdf"
 import autoTable, { type RowInput } from "jspdf-autotable"
 
 import { en, type TranslationKey } from "@/i18n/en"
+import { ta } from "@/i18n/ta"
+import type { Lang } from "@/i18n/LanguageProvider"
+import { renderCanvasPdf } from "@/lib/pdfCanvas"
 
 export type PdfCell = string | number | null | undefined
 
@@ -21,6 +24,7 @@ interface PdfOptions {
   subtitle?: string
   landscape?: boolean
   sections: PdfSection[]
+  lang?: Lang
 }
 
 const BRAND: [number, number, number] = [15, 110, 105]
@@ -31,9 +35,36 @@ export const pdfDate = (iso: string | null | undefined) => (iso ? format(parseIS
 export const tEn = (key: TranslationKey, vars?: Record<string, string | number>) =>
   (vars ? en[key].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? "")) : en[key]).replace(/₹/g, "Rs.")
 
+const fill = (template: string, vars?: Record<string, string | number>) =>
+  vars ? template.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? "")) : template
+
+export function pdfText(lang: Lang) {
+  if (lang === "en") return { tx: tEn, money: pdfMoney, date: pdfDate }
+  return {
+    tx: (key: TranslationKey, vars?: Record<string, string | number>) => fill(ta[key], vars),
+    money: (n: number) => `₹${inr.format(Math.round(n))}`,
+    date: pdfDate,
+  }
+}
+
 const cell = (v: PdfCell) => (v === null || v === undefined || v === "" ? "-" : String(v).replace(/₹/g, "Rs."))
 
-export function downloadPdf({ filename, title, subtitle, landscape = false, sections }: PdfOptions) {
+export async function downloadPdf({ filename, title, subtitle, landscape = false, sections, lang = "en" }: PdfOptions) {
+  const file = `${filename}-${format(new Date(), "yyyy-MM-dd")}.pdf`
+  if (lang !== "en") {
+    const { tx } = pdfText(lang)
+    await renderCanvasPdf({
+      filename: file,
+      appName: tx("appName"),
+      generated: tx("pdfGenerated", { d: format(new Date(), "dd/MM/yyyy, hh:mm a") }),
+      pageLabel: (i, n) => tx("pdfPage", { i, n }),
+      title,
+      subtitle,
+      landscape,
+      sections,
+    })
+    return
+  }
   const doc = new jsPDF({ orientation: landscape ? "landscape" : "portrait", unit: "pt", format: "a4" })
   const width = doc.internal.pageSize.getWidth()
   const margin = 36
@@ -46,7 +77,7 @@ export function downloadPdf({ filename, title, subtitle, landscape = false, sect
   doc.text(tEn("appName"), margin, 33)
   doc.setFont("helvetica", "normal")
   doc.setFontSize(9)
-  doc.text(`Generated ${format(new Date(), "dd/MM/yyyy, hh:mm a")}`, width - margin, 33, { align: "right" })
+  doc.text(tEn("pdfGenerated", { d: format(new Date(), "dd/MM/yyyy, hh:mm a") }), width - margin, 33, { align: "right" })
 
   doc.setTextColor(20, 30, 40)
   doc.setFont("helvetica", "bold")
@@ -112,8 +143,8 @@ export function downloadPdf({ filename, title, subtitle, landscape = false, sect
     doc.setFont("helvetica", "normal")
     doc.setFontSize(8)
     doc.setTextColor(140, 150, 155)
-    doc.text(`Page ${i} of ${pages}`, width - margin, doc.internal.pageSize.getHeight() - 16, { align: "right" })
+    doc.text(tEn("pdfPage", { i, n: pages }), width - margin, doc.internal.pageSize.getHeight() - 16, { align: "right" })
   }
 
-  doc.save(`${filename}-${format(new Date(), "yyyy-MM-dd")}.pdf`)
+  doc.save(file)
 }
