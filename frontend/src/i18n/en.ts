@@ -264,6 +264,9 @@ export const en = {
   switchToEnglish: "Switch to English",
   darkMode: "Dark mode",
   lightMode: "Light mode",
+  paymentsSummary: "{n} payments · {v}",
+  scheduleSummary: "{n} months · {d} due",
+  tooManyAttempts: "Too many wrong tries. Please wait 15 minutes.",
   wrongLogin: "Wrong username or password",
   logoutHint: "You will need the username and password to open the app again.",
 } as const

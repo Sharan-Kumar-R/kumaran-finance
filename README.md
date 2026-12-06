@@ -71,16 +71,18 @@ cd frontend && npm run build
 
 ## Login
 
-Login is switched on when `APP_PASSWORD` is set (and always on Vercel). Set these as environment variables, never in code:
+Login is switched on when `APP_USERS` is set (and always on Vercel). Users and secrets live only in environment variables, never in code:
 
 | Variable | Purpose |
 |---|---|
-| `APP_USERNAME` | login name |
-| `APP_PASSWORD` | login password |
-| `APP_SECRET` | long random string used to sign login tokens (changing it logs everyone out) |
+| `APP_USERS` | comma-separated `username:hash` pairs. Make an entry with `cd backend && uv run python -m scripts.hash_password <name>` |
+| `APP_SECRET` | long random string that signs the login JWTs (changing it logs everyone out) |
 | `DATABASE_URL` | Postgres connection string (Neon). Without it the app uses local SQLite |
 
-A login lasts 30 days on that phone.
+- Passwords are stored only as PBKDF2-SHA256 hashes (600,000 rounds, random salt).
+- A login returns a standard JWT (HS256, `sub`/`iat`/`exp`/`iss` claims) that lasts 30 days on that phone.
+- Changing a user's password invalidates that user's existing logins.
+- 5 wrong tries for the same name from the same address lock that pair out for 15 minutes.
 
 ## Deploy (Vercel + Neon)
 

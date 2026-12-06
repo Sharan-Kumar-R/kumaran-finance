@@ -1,8 +1,8 @@
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -20,13 +20,13 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Kumaran Finance API", lifespan=lifespan)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+_public_docs = not os.environ.get("VERCEL")
+app = FastAPI(
+    title="Kumaran Finance API",
+    lifespan=lifespan,
+    docs_url="/api/docs" if _public_docs else None,
+    redoc_url=None,
+    openapi_url="/api/openapi.json" if _public_docs else None,
 )
 
 app.include_router(auth.router)

@@ -25,7 +25,13 @@ export function LoginPage() {
     try {
       await login(username, password)
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 401 ? t("wrongLogin") : t("somethingWrong"))
+      setError(
+        err instanceof ApiError && err.status === 401
+          ? t("wrongLogin")
+          : err instanceof ApiError && err.status === 429
+            ? t("tooManyAttempts")
+            : t("somethingWrong"),
+      )
       setBusy(false)
     }
   }

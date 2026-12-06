@@ -7,37 +7,21 @@ import { ExportButton } from "@/components/common/ExportButton"
 import { PendingBadge } from "@/components/common/PendingBadge"
 import { BacklogCalendarDialog } from "@/components/loans/BacklogCalendarDialog"
 import { LoanFormDialog } from "@/components/loans/LoanFormDialog"
+import { LoanPaymentsDialog } from "@/components/loans/LoanPaymentsDialog"
+import { LoanScheduleDialog } from "@/components/loans/LoanScheduleDialog"
+import { monthText } from "@/components/loans/monthState"
 import { PaymentFormDialog } from "@/components/loans/PaymentFormDialog"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Card, CardContent } from "@/components/ui/card"
 import { useFinanceMutation, useLoan } from "@/hooks/queries"
-import type { TranslationKey } from "@/i18n/en"
 import { useI18n } from "@/i18n/LanguageProvider"
 import { api } from "@/lib/api"
-import { fmtDate, money, monthLabel, shortDate } from "@/lib/format"
+import { money, monthLabel, shortDate } from "@/lib/format"
 import { downloadPdf, pdfDate, pdfMoney, tEn } from "@/lib/exportPdf"
 import { loanTerms, whatsappLink } from "@/lib/loanText"
-import type { MonthState } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { PageLoader } from "@/components/common/Loader"
-import { ScrollArea } from "@/components/common/ScrollArea"
 import { Spinner } from "@/components/ui/spinner"
-
-const monthTone: Record<MonthState, string> = {
-  paid: "bg-success-soft text-success",
-  partial: "bg-warning-soft text-warning",
-  pending: "bg-danger-soft text-danger",
-  upcoming: "bg-muted text-muted-foreground",
-}
-
-const monthText: Record<MonthState, TranslationKey> = {
-  paid: "paid",
-  partial: "partPaid",
-  pending: "notPaid",
-  upcoming: "running",
-}
 
 export function LoanDetailPage() {
   const { t, lang } = useI18n()
@@ -49,7 +33,6 @@ export function LoanDetailPage() {
     () => api.updateLoan(id, { status: loan?.status === "active" ? "closed" : "active" }),
     loan?.status === "active" ? t("loanClosed") : t("loanReopened"),
   )
-  const removePayment = useFinanceMutation((paymentId: number) => api.deletePayment(paymentId), t("paymentRemoved"))
 
   if (isError) return <EmptyState icon={Wallet} title={t("loanNotFound")} action={<Button asChild><Link to="/loans">{t("backToLoans")}</Link></Button>} />
   if (isLoading || !loan) return <PageLoader />
@@ -73,7 +56,6 @@ export function LoanDetailPage() {
     loan.borrower_phone && s.interest_pending > 0
       ? whatsappLink(loan.borrower_phone, t("remindMessage", { name: loan.borrower_name, v: money(s.interest_pending), n: dueLabel }))
       : null
-  const scheduleRows = [...loan.schedule].reverse()
 
   const exportStatement = () =>
     downloadPdf({
@@ -210,78 +192,9 @@ export function LoanDetailPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="gap-2 py-4">
-          <CardHeader className="px-4">
-            <CardTitle>{t("paymentsReceived")}</CardTitle>
-          </CardHeader>
-          <CardContent className="px-0">
-            {loan.payments.length === 0 ? (
-              <p className="px-4 py-6 text-center text-sm text-muted-foreground">{t("noPayments")}</p>
-            ) : (
-              <ul className="divide-y">
-                {loan.payments.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 px-4 py-2.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold tabular-nums">{money(p.amount)}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {shortDate(p.paid_on, lang)}
-                        {p.note && ` · ${p.note}`}
-                      </p>
-                    </div>
-                    <Badge variant={p.kind === "interest" ? "secondary" : "outline"}>{p.kind === "interest" ? t("interestTab") : t("principalTab")}</Badge>
-                    <ConfirmDialog
-                      title={t("removePaymentTitle")}
-                      description={t("removePaymentBody", { v: money(p.amount), d: shortDate(p.paid_on, lang) })}
-                      confirmLabel={t("remove")}
-                      onConfirm={() => removePayment.mutate(p.id)}
-                      trigger={
-                        <Button variant="ghost" size="icon" aria-label={t("removePaymentTitle")} className="text-muted-foreground hover:text-danger">
-                          <Trash2 />
-                        </Button>
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="gap-2 py-4">
-          <CardHeader className="px-4">
-            <CardTitle>{t("monthByMonth")}</CardTitle>
-          </CardHeader>
-          <CardContent className="px-0">
-            <ScrollArea className="max-h-[28rem]">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="pl-4">{t("month")}</TableHead>
-                  <TableHead className="text-right">{t("due")}</TableHead>
-                  <TableHead className="text-right">{t("paidCol")}</TableHead>
-                  <TableHead className="pr-4 text-right">{t("status")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {scheduleRows.map((r) => (
-                  <TableRow key={r.index}>
-                    <TableCell className="pl-4">
-                      <div className="font-medium">{monthLabel(r.period_start, lang)}</div>
-                      <div className="text-xs text-muted-foreground">{t("dueOn", { d: fmtDate(r.due_date, "d MMM yy", lang) })}</div>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{money(r.interest_due)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{money(r.interest_paid)}</TableCell>
-                    <TableCell className="pr-4 text-right">
-                      <span className={cn("rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap", monthTone[r.state])}>{t(monthText[r.state])}</span>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ScrollArea>
-          </CardContent>
-        </Card>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <LoanPaymentsDialog borrowerName={loan.borrower_name} payments={loan.payments} />
+        <LoanScheduleDialog borrowerName={loan.borrower_name} schedule={loan.schedule} monthsPending={s.months_pending} />
       </div>
     </div>
   )

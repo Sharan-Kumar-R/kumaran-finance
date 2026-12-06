@@ -266,6 +266,9 @@ export const ta: Record<TranslationKey, string> = {
   switchToEnglish: "ஆங்கிலத்துக்கு மாற்று",
   darkMode: "இருள் பயன்முறை",
   lightMode: "ஒளி பயன்முறை",
+  paymentsSummary: "{n} வரவுகள் · {v}",
+  scheduleSummary: "{n} மாதங்கள் · {d} நிலுவை",
+  tooManyAttempts: "பல முறை தவறு. 15 நிமிடம் கழித்து முயற்சிக்கவும்.",
   wrongLogin: "பயனர் பெயர் அல்லது கடவுச்சொல் தவறு",
   logoutHint: "மீண்டும் திறக்க பயனர் பெயரும் கடவுச்சொல்லும் தேவை.",
 }
